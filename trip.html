@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CKDH Travel Log</title>
+<meta property="og:title" content="CKDH Travel Log"><meta property="og:image" content="og.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="ckdh-ai-endpoint" content="">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#121211">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CKDH">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="artifact-thumbnail" href="og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+/* VOICE: 여행 잘 다니는 친구가 짜준 수첩. 다정하고 실무적
+   IDEA: 역 노선도와 승차권
+   PICTURE: 도시 노선 약도 위에 날짜별 동선이 색으로 켜지는 지도
+   COLOUR and TYPE: 쪽빛 밴드, 날짜별 네 가지 색, Noto Sans KR + Zen Kaku Gothic New
+   LAYOUT: 노선도 히어로, 요일 선택, 날짜 탭, 시간 걸린 일정, 준비 체크 */
+:root{color-scheme:light dark;
+--bg:#ffffff;--ink:#121211;--mute:#6b6a65;
+--line:#e7e6e1;--soft:#f6f6f3;--band:#121211;--bg2:var(--soft);--accent:#ff5a1f;
+--warn:#c4321b;--warnbg:#fdeeea;
+--d1:#ff6a4d;--d2:#7fa2ff;--d3:#3fd1c1;--d4:#ffc23d;--d5:#e38bff}
+@media(prefers-color-scheme:dark){:root{--bg:#0e0e0d;--ink:#efefea;--mute:#9c9b94;--line:#272724;--soft:#151514;--warn:#ff8a73;--warnbg:#3a1a14}}
+
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Geist","Noto Sans KR",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+[lang=ja]{font-family:"Zen Kaku Gothic New","Noto Sans KR",sans-serif}
+a{color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1080px;margin:0 auto}
+.hero{background:var(--bg);color:var(--ink);padding-bottom:20px}
+.mapbox{background:var(--band);border-radius:22px;padding:14px 14px 12px;box-shadow:0 30px 80px -30px rgba(0,0,0,.35)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,40px);align-items:center}
+.back{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 4px;color:var(--mute);font-size:14px;font-weight:600;text-decoration:none}.back:hover{text-decoration:underline}
+.kick{margin:0 0 10px;font-size:14px;color:var(--mute);font-weight:500}.kick b{color:var(--accent)}
+h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.08;font-weight:600;text-wrap:balance;letter-spacing:-.035em}
+.lede{margin:14px 0 18px;color:var(--mute);font-size:16px;max-width:34em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chips li{font-size:13px;padding:6px 11px;border-radius:999px;background:var(--soft);color:var(--mute)}
+.mapbox{position:relative}
+#map{width:100%;height:auto;display:block}
+#map text{font:700 14px "Noto Sans KR",sans-serif;fill:#f3f5ff;paint-order:stroke;stroke:var(--band);stroke-width:4px;stroke-linejoin:round}
+#map text.jp{font:500 11px "Zen Kaku Gothic New",sans-serif;fill:#9c9b94}
+#map text.small{font-size:11px;fill:#a3a39b}
+#map .route{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.55;transition:opacity .35s,stroke-width .35s}
+#map[data-active] .route{opacity:.14}
+#map[data-active=all] .route{opacity:.75}
+#map[data-active=d1] .r-d1,#map[data-active=d2] .r-d2,#map[data-active=d3] .r-d3,#map[data-active=d4] .r-d4,#map[data-active=d5] .r-d5{opacity:1;stroke-width:7}
+#map .dot{fill:#fff;stroke:var(--band);stroke-width:2}
+.maplegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;padding:0;list-style:none;font-size:13px;color:#c9c9c2}
+.maplegend i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.tabs{position:sticky;top:64px;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:none}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px "Geist","Noto Sans KR",sans-serif;cursor:pointer}
+.tabs button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible,.wk button:focus-visible,.go:focus-visible{outline:3px solid #7fa2ff;outline-offset:2px}
+.wk{background:var(--soft)}
+.wk .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.wk p{margin:0;font-size:15px;max-width:30em}
+.wk .row{display:flex;flex-wrap:wrap;gap:6px}
+.wk button{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Geist","Noto Sans KR",sans-serif;cursor:pointer}
+.wk button[aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+.wk .note{font-size:13px;color:var(--mute);width:100%}
+.day{border-bottom:1px solid var(--line)}
+.dhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;margin-bottom:22px}
+.num{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:600 22px "Geist";color:#121211}
+.dhead h2{margin:0;font-size:clamp(24px,3.4vw,32px);line-height:1.15;font-weight:600;letter-spacing:-.025em;text-wrap:balance}
+.dhead .wd{display:inline-block;margin-left:8px;font-size:14px;font-weight:700;color:var(--mute);vertical-align:middle}
+.dhead p{margin:6px 0 0;color:var(--mute);max-width:42em}
+ol.stops{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.stop{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.stop time{font:600 19px/1.2 "Geist";font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:2px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:6px;background:var(--soft);color:var(--mute)}
+.k-poke .tag{background:#fff3c4;color:#7a5600}.k-food .tag{background:#ffe5dd;color:#a4321c}.k-cafe .tag{background:#efe3d6;color:#6b4423}
+.k-shop .tag{background:#e3e9ff;color:#2a3f9a}.k-see .tag{background:#dcf5f1;color:#0c6b63}.k-move .tag{background:var(--soft);color:var(--mute)}
+.stop h3{margin:0;font-size:18px;line-height:1.35;font-weight:600}
+.stop h3 span{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:2px}
+.stop p{margin:6px 0 0;max-width:40em}
+.hrs{font-size:14px;color:var(--mute)}
+.alt{font-size:14px;padding:8px 12px;border-radius:10px;background:var(--soft)}
+.stop.closed .alt{background:var(--warnbg);color:var(--ink)}
+.badge{display:none;margin-left:6px;font-size:12px;font-weight:700;color:#fff;background:var(--warn);padding:2px 8px;border-radius:6px;vertical-align:2px}
+.stop.closed .badge{display:inline-block}
+.stop.closed h3{text-decoration:line-through;text-decoration-color:var(--warn)}
+.go{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:8px;padding:0 14px;border-radius:12px;border:1px solid var(--line);font-size:14px;font-weight:700;text-decoration:none}
+.go svg{width:16px;height:16px}
+.prep{background:var(--soft)}
+.prep h2,.foot h2{margin:0 0 18px;font-size:clamp(24px,3.4vw,32px);font-weight:600;letter-spacing:-.025em}
+.tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.tcard{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
+.tcard h3{margin:0 0 6px;font-size:17px}
+.tcard p{margin:0;font-size:15px;color:var(--ink)}
+.foot{font-size:14px;color:var(--mute)}
+.foot ul{padding-left:18px;margin:8px 0 0;columns:2 280px;column-gap:28px}
+.foot li{margin-bottom:4px;break-inside:avoid}
+.nav .wrap,.sitefoot .wrap{max-width:1180px;padding:0 max(5vw,18px)}
+.sitefoot .foot{color:var(--ink);font-size:16px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.mapbox{margin-top:6px}}
+@media(max-width:600px){#map text{font-size:19px}#map text.small{font-size:15px}#map text.jp{display:none}.stop{grid-template-columns:58px minmax(0,1fr);gap:10px}.stop time{font-size:17px}.num{width:44px;height:44px;font-size:19px}}
+@media(prefers-reduced-motion:reduce){#map .route{transition:none}}
+@media print{
+ .tabs,.wk,.nav,.sitefoot{display:none!important}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .stop,.tcard,.dhead{break-inside:avoid}
+ .day{break-before:page}
+ .prep{break-before:page}
+ #map .route{opacity:.85!important}
+ html,body{background:var(--bg)}
+}
+
+.wk .wrap{display:block}
+.when{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end}
+.dl{display:grid;gap:4px;font-size:15px}.dl span{font-size:13px;color:var(--mute)}
+.dl input{min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px "Geist","Noto Sans KR",sans-serif;max-width:220px}
+.wkbox .or{margin:0 0 6px;font-size:13px;color:var(--mute)}
+.wk .note{margin:14px 0 0}
+.today{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;background:var(--band);color:#ecece6;border-radius:20px;padding:20px;margin-bottom:22px}
+.today .tl small{display:block;font-size:13px;color:#ff8a5c;font-weight:600}.today .tl b{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.today p{margin:0;color:#c9c9c2}.today .tt{color:#fff;font-weight:600;margin-bottom:6px}
+.today ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.today li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.today li small{color:#9c9b94;font-size:13px;min-width:64px}.today li span{color:#fff}
+.today li em{font-style:normal;font-size:12px;font-weight:600;background:#ff6a4d;color:#fff;border-radius:6px;padding:1px 7px}
+.today .go{color:#fff;border-color:#3a3a36;background:transparent;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.today .go.pri{background:#ff5a1f;border-color:#ff5a1f}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.acts .go{margin-top:0}
+.go.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stop.past{opacity:.5}
+.stop.now{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 10%,transparent),transparent 60%)}
+.nowb{display:none;margin-left:6px;font-size:12px;font-weight:700;color:#fff;background:var(--accent);padding:2px 8px;border-radius:6px;vertical-align:2px}
+.stop.now .nowb{display:inline-block}
+.tday{margin-left:6px;font-size:11px;font-weight:700;background:var(--accent);color:#fff;border-radius:999px;padding:1px 7px;vertical-align:1px}
+@media(max-width:600px){.today{grid-template-columns:minmax(0,1fr);gap:10px}}
+@media print{.today,.acts,.nowb{display:none!important}}
+</style>
+</head>
+<body>
+<div id="nav"></div>
+<header class="hero band"><div class="wrap">
+  <div>
+    <a class="back" href="./index.html#trips">전체 여행으로</a>
+    <p class="kick" id="kick"></p>
+    <h1 id="h1"></h1>
+    <p class="lede" id="lede"></p>
+    <ul class="chips" id="chips"></ul>
+  </div>
+  <div class="mapbox">
+    <svg id="map" role="img" aria-label="날짜별 동선 약도" data-active="all"></svg>
+    <ul class="maplegend" id="legend"></ul>
+  </div>
+</div></header>
+<nav class="tabs" aria-label="날짜 이동"><div class="wrap" id="tabs"></div></nav>
+<section class="wk band" id="when" aria-label="여행 날짜"><div class="wrap">
+  <div class="today" id="today" hidden></div>
+  <div class="when">
+    <label class="dl" for="startDate"><b>여행 첫날</b><span>넣어 두면 여행 중에 오늘 일정과 다음 장소가 맨 위에 떠요.</span><input type="date" id="startDate"></label>
+    <div class="wkbox"><p class="or">날짜가 아직 없으면 첫날 요일만</p><div class="row" id="wk"></div></div>
+  </div>
+  <p class="note" id="wknote"></p>
+</div></section>
+<main id="days"></main>
+<section class="prep band" id="prep"><div class="wrap"><h2>떠나기 전에 할 것</h2><div class="tcards" id="cards"></div></div></section>
+<section class="foot band"><div class="wrap"><p id="checked"></p><h2 style="font-size:20px;margin:18px 0 0">확인한 출처</h2><ul id="src"></ul></div></section>
+<div class="sitefoot" id="sfoot"></div>
+<script src="assets/common.js"></script>
+<script src="assets/ai.js"></script>
+<script src="assets/tools.js"></script>
+<script src="assets/chat.js" defer></script>
+<script>
+(async()=>{
+document.getElementById("nav").innerHTML=topnav("trips");document.getElementById("sfoot").innerHTML=footer();
+const id=(location.hash.slice(1)||"tokyo").replace(/[^a-z0-9-]/g,"");
+let DATA;try{const man=await getJSON("trips/index.json");const tr=man.countries.flatMap(c=>c.trips.map(t=>({...t,country:c}))).find(t=>t.id===id);DATA=await getJSON(tr.path);DATA.kick2=tr.country.en+", "+tr.en;DATA.country=tr.country}catch(e){document.getElementById("h1").textContent="기록을 찾지 못했어요";return}
+window.addEventListener("hashchange",()=>location.reload());
+const $=id=>document.getElementById(id);
+const COL={d1:'var(--d1)',d2:'var(--d2)',d3:'var(--d3)',d4:'var(--d4)',d5:'var(--d5)'};
+const KIND={poke:'아이 취향',food:'맛집',cafe:'카페',shop:'쇼핑',see:'볼거리',move:'이동'};
+document.title=DATA.title+' | CKDH Travel Log';
+$('kick').innerHTML=`<b>${esc(DATA.kick2)}</b> &nbsp;${esc(DATA.kick)}`;$('h1').textContent=DATA.h1;$('lede').textContent=DATA.lede;
+$('chips').innerHTML=DATA.chips.map(c=>`<li>${esc(c)}</li>`).join('');
+$('checked').textContent=DATA.checked;
+
+const M=DATA.map,svg=$('map');
+svg.setAttribute('viewBox',`0 0 ${M.w} ${M.h}`);
+const P=k=>M.pts[k];
+function curve(keys,closed){
+  const p=keys.map(k=>P(k));const n=p.length;if(n<2)return'';
+  const g=i=>closed?p[(i+n)%n]:p[Math.max(0,Math.min(n-1,i))];
+  let d=`M${p[0][0]},${p[0][1]}`;const end=closed?n:n-1;
+  for(let i=0;i<end;i++){const a=g(i-1),b=g(i),c=g(i+1),e=g(i+2);
+    d+=` C${(b[0]+(c[0]-a[0])/6).toFixed(1)},${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)},${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0]},${c[1]}`}
+  return closed?d+'Z':d}
+let s='';
+(M.water||[]).forEach(w=>{s+=`<path d="${w}" fill="none" stroke="#4a5bb0" stroke-width="10" stroke-linecap="round" opacity=".45"/>`});
+if(M.loop){s+=`<path d="${curve(M.loop,true)}" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="7"/>`;
+  if(M.loopLabel)s+=`<text class="small" x="${M.loopLabel[0]}" y="${M.loopLabel[1]}" text-anchor="middle">${esc(M.loopLabel[2])}</text>`}
+(M.lines||[]).forEach(l=>{s+=`<path d="${curve(l,false)}" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="5"/>`});
+if(M.inset){const I=M.inset;
+  s+=`<g><rect x="${I.x}" y="${I.y}" width="${I.w}" height="${I.h}" rx="12" fill="#ffffff" fill-opacity=".07" stroke="#fff" stroke-opacity=".25" stroke-dasharray="4 4"/>`;
+  if(I.pic==='fuji'){const bx=I.x+I.w-38,by=I.y+I.h-10;
+    s+=`<g transform="translate(${bx},${by}) scale(.72)"><path d="M-44,0 L-10,-40 Q0,-46 10,-40 L44,0Z" fill="#6f86e8"/><path d="M-17,-32 L-10,-40 Q0,-46 10,-40 L17,-32 L9,-28 L2,-33 L-6,-28Z" fill="#fff"/></g>`}
+  if(I.pic==='castle'){const bx=I.x+I.w-38,by=I.y+I.h-10;
+    s+=`<g transform="translate(${bx},${by})" fill="#6f86e8"><rect x="-22" y="-8" width="44" height="8"/><rect x="-14" y="-20" width="28" height="12"/><path d="M-20,-20 L0,-28 L20,-20Z" fill="#9fb4ff"/><rect x="-8" y="-34" width="16" height="8"/><path d="M-13,-34 L0,-42 L13,-34Z" fill="#fff"/></g>`}
+  if(I.pic==='sea'){const bx=I.x+I.w-38,by=I.y+I.h-14;
+    s+=`<g transform="translate(${bx},${by})"><path d="M-30,6 q7.5,-6 15,0 t15,0 t15,0 t15,0" fill="none" stroke="#9fb4ff" stroke-width="2.5"/><path d="M-14,0 l12,-24 l5,8 l7,-5 l10,21z" fill="#6f86e8"/></g>`}
+  s+=`<text x="${I.x+12}" y="${I.y+20}" style="font-weight:700">${esc(I.title)}</text><text class="small" x="${I.x+12}" y="${I.y+36}">${esc(I.sub)}</text></g>`}
+Object.entries(M.routes).forEach(([d,r])=>{s+=`<path class="route r-${d}" d="${curve(r,false)}" stroke="${COL[d]}"${(M.dashed||[]).includes(d)?' stroke-dasharray="2 10"':''}/>`});
+Object.entries(M.pts).forEach(([k,p])=>{if(p[2]===null)return;
+  const [x,y,ko,jp,dx=8,dy=4,an='start']=p;
+  s+=`<circle class="dot" cx="${x}" cy="${y}" r="${p[7]?3:5}"/>`;
+  if(ko){s+=`<text x="${x+dx}" y="${y+dy}" text-anchor="${an}">${esc(ko)}</text>`;
+    if(jp)s+=`<text class="jp" lang="ja" x="${x+dx}" y="${y+dy+12}" text-anchor="${an}">${esc(jp)}</text>`}});
+svg.innerHTML=s;
+$('legend').innerHTML=DATA.days.map(d=>`<li><i style="background:${COL[d.id]}"></i>${esc(d.short)}</li>`).join('');
+
+$('tabs').innerHTML=`<button data-d="all" aria-current="true">전체</button>`+DATA.days.map((d,i)=>`<button data-d="${d.id}" aria-current="false">${i+1}일차 ${esc(d.short)}</button>`).join('');
+const dirUrl=q=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q)+'&travelmode=transit';
+const walk='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.7 11.3l-9-9a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5z"/></svg>';
+const pin='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+$('days').innerHTML=DATA.days.map((d,i)=>`<section class="day band" id="${d.id}"><div class="wrap">
+ <div class="dhead"><div class="num" style="background:${COL[d.id]}">${i+1}</div><div><h2>${esc(d.title)}<span class="wd" data-wd="${i}"></span></h2><p>${esc(d.sub)}</p></div></div>
+ <ol class="stops">${d.stops.map(st=>`<li class="stop k-${st.k}" data-closed="${(st.closed||[]).join(',')}">
+  <time>${esc(st.t)}</time><div><span class="tag">${KIND[st.k]}</span><span class="badge">이 날 휴무</span><span class="nowb">지금</span>
+  <h3>${esc(st.n)}${st.jp?`<span lang="ja">${esc(st.jp)}</span>`:''}</h3>
+  <p>${esc(st.note)}</p>${st.hrs?`<p class="hrs">${esc(st.hrs)}</p>`:''}${st.alt?`<p class="alt">${esc(st.alt)}</p>`:''}
+  ${st.q?`<div class="acts"><a class="go pri" href="${dirUrl(st.q)}" target="_blank" rel="noopener">${walk}길찾기</a><a class="go" href="${gmap(st.q)}" target="_blank" rel="noopener">${pin}지도</a></div>`:''}
+ </div></li>`).join('')}</ol></div></section>`).join('');
+$('cards').innerHTML=DATA.prep.map(c=>`<div class="tcard"><h3>${esc(c.h)}</h3><p>${esc(c.p)}</p></div>`).join('');
+$('src').innerHTML=DATA.sources.map(x=>`<li><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a></li>`).join('');
+
+const key='trip-'+DATA.id+'-wd',keyS='trip-'+DATA.id+'-start';let wd=null,start=null;
+const parseD=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+try{const v=localStorage.getItem(key);if(v!==null&&v!=='')wd=+v;start=localStorage.getItem(keyS)||null}catch(e){}
+if(!parseD(start))start=null;
+if(start)wd=parseD(start).getDay();
+$('startDate').value=start||'';
+const dayDate=i=>{const d=parseD(start);d.setDate(d.getDate()+i);return d};
+const order=[1,2,3,4,5,6,0];
+$('wk').innerHTML=order.map(n=>`<button data-n="${n}" aria-pressed="false">${WD[n]}</button>`).join('');
+function applyWd(){
+  document.querySelectorAll('#wk button').forEach(b=>b.setAttribute('aria-pressed',String(!start&&+b.dataset.n===wd)));
+  document.querySelectorAll('.wd').forEach(el=>{const i=+el.dataset.wd;
+    if(start){const d=dayDate(i);el.textContent=`${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`}
+    else el.textContent=wd===null?'':WD[(wd+i)%7]+'요일'});
+  let hit=0;
+  document.querySelectorAll('.day').forEach((sec,i)=>{const w=wd===null?null:(wd+i)%7;
+    sec.querySelectorAll('.stop').forEach(li=>{const c=li.dataset.closed?li.dataset.closed.split(',').map(Number):[];
+      const on=w!==null&&c.includes(w);li.classList.toggle('closed',on);if(on)hit++})});
+  $('wknote').textContent=wd===null?'날짜나 요일을 고르지 않으면 가게별 휴무일만 적어 둡니다.':(hit?`휴무와 겹치는 곳이 ${hit}곳 있어요. 빨간 표시의 대안을 쓰거나 날짜 순서를 바꿔 보세요.`:'휴무와 겹치는 곳이 없어요. 이 순서 그대로 가면 됩니다.');
+  try{localStorage.setItem(key,wd===null?'':String(wd));localStorage.setItem(keyS,start||'')}catch(e){}
+  renderToday()}
+$('startDate').addEventListener('change',e=>{const v=e.target.value;start=parseD(v)?v:null;wd=start?parseD(start).getDay():null;applyWd()});
+$('wk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;start=null;$('startDate').value='';wd=wd===n?null:n;applyWd()});
+
+/* 오늘 모드: 기기 시계 기준 (일본에선 일본 시간) */
+const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+function goDay(d){const top=d==='all'?0:$(d).getBoundingClientRect().top+window.scrollY-128;window.scrollTo(0,Math.max(0,top))}
+function renderToday(){
+  const box=$('today');
+  document.querySelectorAll('.stop.past,.stop.now').forEach(li=>li.classList.remove('past','now'));
+  document.querySelectorAll('#tabs .tday').forEach(x=>x.remove());
+  if(!start){box.hidden=true;box.innerHTML='';return}
+  const now=new Date(),t0=parseD(start),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const diff=Math.round((today-t0)/86400000),n=DATA.days.length;
+  box.hidden=false;
+  if(diff<0){box.innerHTML=`<div class="tl"><small>출발까지</small><b>D-${-diff}</b></div><p>여행이 시작되면 여기에 오늘 일정과 다음 장소가 떠요.</p>`;return}
+  if(diff>=n){box.innerHTML=`<div class="tl"><small>여행 끝</small><b>잘 다녀왔어요</b></div><p>${n}일 동안의 기록이 이 페이지에 남아 있어요.</p>`;return}
+  const day=DATA.days[diff],lis=[...document.querySelectorAll('#'+day.id+' .stop')],cur=hm(now);
+  let ci=-1;day.stops.forEach((s,k)=>{if(s.t<=cur)ci=k});
+  lis.forEach((li,k)=>{if(k<ci)li.classList.add('past');if(k===ci)li.classList.add('now')});
+  const tb=$('tabs').querySelector(`button[data-d="${day.id}"]`);if(tb)tb.insertAdjacentHTML('beforeend','<span class="tday">오늘</span>');
+  const nx=day.stops[ci+1],cu=day.stops[ci];
+  const closedNow=s=>s&&(s.closed||[]).includes(now.getDay());
+  const line=(lab,s)=>s?`<li><small>${lab} ${esc(s.t)}</small><span>${esc(s.n)}</span>${closedNow(s)?'<em>오늘 휴무, 대안 확인</em>':''}</li>`:'';
+  box.innerHTML=`<div class="tl"><small>오늘</small><b>${diff+1}일차</b></div>
+   <div class="tm"><p class="tt">${esc(day.title)}</p><ul>${line('지금',cu)}${line('다음',nx)}${!nx?'<li><span>오늘 일정은 여기까지예요. 푹 쉬세요.</span></li>':''}</ul>
+   <div class="acts">${nx&&nx.q?`<a class="go pri" href="${dirUrl(nx.q)}" target="_blank" rel="noopener">${walk}다음 장소 길찾기</a>`:''}<button class="go" type="button" id="toToday">오늘 일정 보기</button></div></div>`;
+  $('toToday').addEventListener('click',()=>goDay(day.id));
+}
+applyWd();
+setInterval(renderToday,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderToday()});
+
+function setActive(d){svg.dataset.active=d;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.d===d)))}
+const tw=$('tabs');
+function centerTab(d){const b=tw.querySelector(`button[data-d="${d}"]`);if(b)tw.scrollLeft=b.offsetLeft-(tw.clientWidth-b.offsetWidth)/2}
+tw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.d;setActive(d);centerTab(d);
+  goDay(d)});
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){setActive(en.target.id);centerTab(en.target.id)}})},{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('.day').forEach(s=>io.observe(s));
+if(window.CKDH_tools)CKDH_tools.init({DATA,country:DATA.country});
+})();
+</script>
+</body>
+</html>

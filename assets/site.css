@@ -1,0 +1,46 @@
+/* VOICE: 차분하고 단정한 AI 제품 사이트, 그 위에 가족 여행의 온기
+   IDEA: 여행 기록을 제품 대시보드처럼. 번호 붙은 섹션, 어두운 제품 패널, 살아 움직이는 경로
+   PICTURE: 서울에서 각 도시로 그어지는 경로 패널과 여행 고양이 나비
+   COLOUR and TYPE: 흰 바탕, 먹색 글자, 주황 한 점. Geist + Noto Sans KR
+   LAYOUT: 히어로, 1.0 여행, 2.0 렌즈, 3.0 나비에게 묻기, 4.0 원칙, 푸터 */
+:root{color-scheme:light dark;
+--bg:#ffffff;--bg2:#f6f6f3;--ink:#121211;--mute:#6b6a65;
+--line:#e7e6e1;--panel:#121211;--panel2:#1b1b19;--pink:#fff1eb;--accent:#ff5a1f;
+--d1:#ff6a4d;--d2:#7fa2ff;--d3:#3fd1c1;--d4:#ffc23d;--d5:#e38bff;--warn:#c4321b;--warnbg:#fdeeea}
+@media(prefers-color-scheme:dark){:root{--bg:#0e0e0d;--bg2:#151514;--ink:#efefea;--mute:#9c9b94;--line:#272724;--pink:#2a1710;--warn:#ff8a73;--warnbg:#3a1a14}}
+
+
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Geist","Noto Sans KR",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+[lang=ja]{font-family:"Noto Sans JP","Noto Sans KR",sans-serif}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+.band{padding:clamp(56px,8vw,112px) 0}
+.nav{position:sticky;top:0;z-index:20;background:var(--bg);background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.navin{display:flex;align-items:center;gap:20px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;letter-spacing:-.01em}
+.links{display:flex;gap:14px;margin-left:auto;font-size:15px}
+.links a{text-decoration:none;color:var(--mute);display:inline-flex;align-items:center;min-height:44px;padding:0 4px}.links a:hover,.links a[aria-current]{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--ink);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.sm{min-height:40px;padding:0 16px;font-size:14px}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.eyebrow{display:flex;gap:10px;align-items:baseline;color:var(--mute);font-size:14px;font-weight:500;margin:0 0 14px}
+.eyebrow b{color:var(--accent);font-weight:600}
+h1,h2,h3{letter-spacing:-.025em;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,46px);line-height:1.1;font-weight:600}
+.sub{color:var(--mute);font-size:17px;max-width:38em;margin:14px 0 0}
+.navi .eyes{transform-box:fill-box;transform-origin:center;animation:blink 5.5s infinite}
+.family g:nth-child(2) .eyes{animation-delay:1.3s}.family g:nth-child(3) .eyes{animation-delay:2.1s}.family g:nth-child(4) .eyes{animation-delay:3.4s}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@media(prefers-reduced-motion:reduce){.navi .eyes{animation:none}}
+.foot{border-top:1px solid var(--line);padding:48px 0 40px;margin-top:40px}
+.footin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.fbrand{display:flex;gap:12px;align-items:center}.fbrand p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.fcols{display:flex;gap:48px;justify-content:flex-end}.fcols h4{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:500}
+.fcols a{display:flex;align-items:center;min-height:44px;text-decoration:none;font-size:15px}
+.fine{grid-column:1/-1;color:var(--mute);font-size:13px;margin:8px 0 0}
+@media(max-width:760px){.links{display:none}.navin .btn{margin-left:auto}.footin{grid-template-columns:minmax(0,1fr)}.fcols{justify-content:flex-start}}
+@media(prefers-color-scheme:dark){.panel,.chat,.mapbox{outline:1px solid #2a2a27}}
+#offbar{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:70;background:#ffc23d;color:#121211;font-size:14px;font-weight:600;padding:8px 16px;border-radius:999px;box-shadow:0 8px 24px -8px rgba(0,0,0,.3);width:max-content;max-width:calc(100vw - 32px);text-align:center}

@@ -1,0 +1,6 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0}div{width:512px;height:512px;display:grid;place-items:center}</style></head><body>
+<div id="i"></div><script src="assets/common.js"></script>
+<script>const p=new URLSearchParams(location.search);const pad=p.get('pad')==='1';
+const el=document.getElementById('i');el.style.background='#121211';
+el.innerHTML=`<svg width="${pad?330:430}" height="${pad?330:430}" viewBox="0 0 200 200">${catG('big')}</svg>`;
+el.firstChild.style.marginTop=pad?'10px':'30px';</script></body></html>
