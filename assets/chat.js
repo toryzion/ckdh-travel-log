@@ -1,4 +1,4 @@
-/* CKDH Travel Log: 우하단 나비 채팅
+/* CKDH Travel Log: 나비 채팅 (하단 도구 막대의 "나비"로 열림)
    답변 경로 (위에서부터 되는 것 하나만 씀)
    1) claude.ai 아티팩트 안: Claude (sample capability)
    2) GitHub Pages: <meta name="ckdh-ai-endpoint"> 에 적은 Cloudflare Worker (Gemini 무료 키)
@@ -6,54 +6,45 @@
 (()=>{
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const css=`
-.nv-fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:60;width:66px;height:66px;border-radius:50%;border:0;padding:0;background:#121211;box-shadow:0 14px 34px -10px rgba(0,0,0,.45);cursor:pointer;display:grid;place-items:center;transition:transform .2s}
-.nv-fab:hover{transform:translateY(-2px)}
-.nv-fab svg{margin-top:6px}
-.nv-fab .nv-dot{position:absolute;right:4px;top:4px;width:12px;height:12px;border-radius:50%;background:#ff5a1f;border:2px solid #121211}
-.nv-tip{position:fixed;right:92px;bottom:34px;z-index:60;background:var(--bg,#fff);color:var(--ink,#121211);border:1px solid var(--line,#e7e6e1);border-radius:14px 14px 4px 14px;padding:9px 14px;font:500 14px Geist,"Noto Sans KR",sans-serif;box-shadow:0 10px 30px -12px rgba(0,0,0,.25);white-space:nowrap}
-.nv-panel{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:96px;z-index:61;width:min(400px,calc(100vw - 36px));height:min(600px,calc(100vh - 130px));height:min(600px,calc(100dvh - 130px));display:flex;flex-direction:column;background:#121211;color:#ecece6;border-radius:22px;box-shadow:0 30px 80px -20px rgba(0,0,0,.55);overflow:hidden;font:15px/1.6 Geist,"Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word}
+.nv-panel{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:84px;z-index:61;width:min(400px,calc(100vw - 40px));height:min(600px,calc(100vh - 120px));height:min(600px,calc(100dvh - 120px));display:flex;flex-direction:column;background:var(--surface);color:var(--ink2);border:1px solid var(--line2);border-radius:12px;box-shadow:0 24px 60px -24px rgba(0,0,0,.35);overflow:hidden;font:14.5px/1.6 var(--font);word-break:keep-all;overflow-wrap:break-word}
 .nv-panel[hidden]{display:none}
-.nv-head{display:flex;align-items:center;gap:10px;padding:14px 14px 12px 16px;border-bottom:1px solid #262624}
-.nv-head .nv-av{width:38px;height:38px;border-radius:50%;background:#1f1f1d;display:grid;place-items:center;overflow:hidden;flex:none}
-.nv-head b{display:block;font-size:15px}.nv-head small{display:block;font-size:12.5px;color:#9c9b94}
-.nv-head small i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3fd1c1;margin-right:6px;vertical-align:1px}
-.nv-head small i.off{background:#ffc23d}
-.nv-x{margin-left:auto;width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:#cfcfc8;font-size:22px;cursor:pointer}
-.nv-x:hover{background:#1f1f1d}
+.nv-head{display:flex;align-items:center;gap:10px;padding:10px 8px 10px 14px;border-bottom:1px solid var(--line)}
+.nv-av{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none;background:var(--surface)}
+.nv-head b{display:block;font-size:14px;font-weight:500;color:var(--ink)}
+.nv-head small{display:flex;align-items:center;gap:6px;font:11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
+.nv-head small i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.nv-head small i.off{background:var(--ink3)}
+.nv-x{margin-left:auto;width:40px;height:40px;border-radius:8px;border:0;background:transparent;color:var(--ink2);font-size:20px;cursor:pointer}
+.nv-x:hover{background:var(--sunk)}
 .nv-log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
-.nv-m{max-width:88%}
-.nv-m.me{align-self:flex-end;background:#2a2a27;border-radius:16px 16px 4px 16px;padding:9px 14px}
-.nv-m.ai{align-self:flex-start}
-.nv-m.ai .nv-st{font-size:12.5px;color:#9c9b94;margin-bottom:4px}
+.nv-m{max-width:90%}
+.nv-m.me{align-self:flex-end;background:var(--sunk);color:var(--ink);border-radius:10px;padding:8px 12px}
+.nv-m.ai{align-self:flex-start;color:var(--ink)}
+.nv-m.ai .nv-st{font:11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
 .nv-m.ai p{margin:0 0 8px}.nv-m.ai p:last-child{margin:0}
 .nv-m.ai ul{margin:4px 0 8px;padding-left:18px}.nv-m.ai li{margin-bottom:4px}
-.nv-m.ai a{color:#ff9b73}
-.nv-m.ai strong{color:#fff}
-.nv-chips{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px;scrollbar-width:none}
-.nv-chips button{flex:none;min-height:36px;padding:0 13px;border-radius:999px;border:1px solid #33332f;background:#1b1b19;color:#e4e4dd;font:500 13.5px Geist,"Noto Sans KR",sans-serif;cursor:pointer}
-.nv-chips button:hover{border-color:#ff8a5c}
-.nv-form{display:flex;gap:8px;align-items:flex-end;padding:10px 12px 12px;border-top:1px solid #262624}
-.nv-form textarea{flex:1;resize:none;min-height:46px;max-height:120px;padding:12px 14px;border-radius:14px;border:1px solid #33332f;background:#1b1b19;color:#fff;font:16px/1.4 Geist,"Noto Sans KR",sans-serif}
-.nv-form textarea:focus{outline:2px solid #ff5a1f;outline-offset:0;border-color:transparent}
-.nv-send{width:46px;height:46px;flex:none;border-radius:14px;border:0;background:#ff5a1f;color:#fff;cursor:pointer;display:grid;place-items:center}
-.nv-send:disabled{opacity:.4;cursor:default}
-.nv-fine{padding:0 16px 10px;font-size:11.5px;color:#7d7c76}
-.nv-fab:focus-visible,.nv-x:focus-visible,.nv-send:focus-visible,.nv-chips button:focus-visible{outline:3px solid #ff5a1f;outline-offset:3px}
-@media(max-width:600px){.nv-panel{right:0;left:0;bottom:0;width:100%;height:min(88vh,720px);height:min(88dvh,720px);border-radius:22px 22px 0 0}.nv-tip{display:none}}
-@media print{.nv-fab,.nv-tip,.nv-panel{display:none!important}}
-@media(prefers-reduced-motion:reduce){.nv-fab{transition:none}}`;
+.nv-m.ai a{color:var(--ink);text-decoration-color:var(--line2)}
+.nv-m.ai strong{font-weight:600}
+.nv-chips{display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px;scrollbar-width:none}
+.nv-chips button{flex:none;min-height:34px;padding:0 12px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:400 13px var(--font);cursor:pointer}
+.nv-chips button:hover{border-color:var(--line2);background:var(--sunk)}
+.nv-form{display:flex;gap:8px;align-items:flex-end;padding:10px 12px 12px;border-top:1px solid var(--line)}
+.nv-form textarea{flex:1;resize:none;min-height:44px;max-height:120px;padding:11px 12px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:16px/1.4 var(--font)}
+.nv-send{width:44px;height:44px;flex:none;border-radius:8px;border:0;background:var(--btn);color:var(--btnInk);cursor:pointer;display:grid;place-items:center}
+.nv-send:disabled{opacity:.3;cursor:default}
+.nv-fine{padding:0 14px 8px;margin:0;font-size:11.5px;color:var(--ink3)}
+@media(max-width:640px){.nv-panel{right:0;left:0;bottom:calc(63px + env(safe-area-inset-bottom));width:100%;height:calc(100vh - 150px);height:calc(100dvh - 150px);border-radius:14px 14px 0 0;border-width:1px 0;box-shadow:0 -12px 40px -20px rgba(0,0,0,.3)}}
+@media print{.nv-panel{display:none!important}}`;
 document.head.insertAdjacentHTML('beforeend',`<style>${css}</style>`);
 
 const page=location.pathname.endsWith('trip.html')?(location.hash.slice(1)||'tokyo'):null;
-const CHIPS=page?['내일 쉬는 곳 있어?','비 오면 바꿀 일정은?','이 근처 아이 간식','카드 안 되는 곳?','다음 날 아침 어디서 먹어?']
-               :['6살이랑 가기 좋은 도시는?','현지인 아침 어디가 좋아?','이자카야 고르는 법','일본 포켓몬센터 다 알려줘','다음 여행지 추천해줘'];
+const CHIPS=page?['오늘 날씨 어때?','내일 쉬는 곳 있어?','비 오면 바꿀 일정은?','이 근처 아이 간식','카드 안 되는 곳?']
+               :['아이들이랑 가기 좋은 도시는?','현지인 아침 어디가 좋아?','이자카야 고르는 법','이번 주 도쿄 날씨','다음 여행지 추천해줘'];
 
 const root=document.createElement('div');
 root.innerHTML=`
-<button class="nv-fab" type="button" aria-label="나비에게 여행 질문하기" aria-expanded="false" aria-controls="nvPanel">${navi({size:58,cls:'navi mini'})}<span class="nv-dot" aria-hidden="true"></span></button>
-<div class="nv-tip" role="status">나비에게 물어보세요</div>
 <section class="nv-panel" id="nvPanel" role="dialog" aria-label="나비 채팅" hidden>
- <div class="nv-head"><div class="nv-av">${navi({size:38,cls:'navi mini'})}</div><div><b>나비</b><small><i></i><span class="nv-mode">연결 확인 중</span></small></div><button class="nv-x" type="button" aria-label="닫기">×</button></div>
+ <div class="nv-head"><div class="nv-av">${navi({size:24,cls:'navi mini'})}</div><div><b>나비</b><small><i></i><span class="nv-mode">연결 확인 중</span></small></div><button class="nv-x" type="button" aria-label="닫기">×</button></div>
  <div class="nv-log" aria-live="polite"></div>
  <div class="nv-chips">${CHIPS.map(c=>`<button type="button">${E(c)}</button>`).join('')}</div>
  <p class="nv-fine">영업시간과 휴무는 바뀔 수 있어요. 기록에 없는 가게는 출발 전에 평점과 휴무를 한 번 더 확인하세요.</p>
@@ -62,9 +53,7 @@ root.innerHTML=`
 </section>`;
 document.body.appendChild(root);
 const $=s=>root.querySelector(s);
-const fab=$('.nv-fab'),panel=$('.nv-panel'),log=$('.nv-log'),inp=$('textarea'),send=$('.nv-send'),tip=$('.nv-tip');
-let seen=false;try{seen=localStorage.getItem('nv-seen')==='1'}catch(e){}
-if(seen)tip.remove();else setTimeout(()=>tip.remove(),6000);
+const panel=$('.nv-panel'),log=$('.nv-log'),inp=$('textarea'),send=$('.nv-send');let opener=null;
 
 /* 데이터와 컨텍스트 */
 let ctxP=null;
@@ -84,12 +73,36 @@ function context(){
     return {text:lines.join('\n'),stops,M}})();
   return ctxP}
 const today=()=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'full'}).format(new Date());
-function system(ctx){return `너는 "CKDH Travel Log"의 여행 고양이 "나비"다. 6살 포켓몬 좋아하는 아이와 로컬 여행을 좋아하는 30대 부부 가족을 돕는다.
+/* 실시간 정보: 날씨(Open-Meteo, 키 없음)와 환율(계산기가 받아 둔 값). 1시간 저장 */
+const WMO={0:'맑음',1:'대체로 맑음',2:'구름 조금',3:'흐림',45:'안개',48:'안개',51:'약한 이슬비',53:'이슬비',55:'강한 이슬비',61:'약한 비',63:'비',65:'강한 비',66:'어는 비',67:'어는 비',71:'약한 눈',73:'눈',75:'많은 눈',77:'싸락눈',80:'소나기',81:'소나기',82:'강한 소나기',85:'눈보라',86:'강한 눈보라',95:'뇌우',96:'우박 뇌우',99:'우박 뇌우'};
+async function weather(ctx){
+  const trips=ctx.M.countries.flatMap(c=>c.trips).filter(t=>t.lat&&t.lon&&(!page||t.id===page));
+  if(!trips.length)return'';
+  const key='wx-'+trips.map(t=>t.id).join(',');
+  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.at<3600e3)return c.text}catch(e){}
+  try{
+    const u='https://api.open-meteo.com/v1/forecast?latitude='+trips.map(t=>t.lat).join(',')+'&longitude='+trips.map(t=>t.lon).join(',')+
+      '&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=7';
+    const r=await Promise.race([fetch(u),new Promise((_,no)=>setTimeout(()=>no(0),5000))]);if(!r.ok)throw 0;
+    let j=await r.json();if(!Array.isArray(j))j=[j];
+    const text=j.map((w,i)=>{const d=w.daily;const days=d.time.map((day,k)=>`${day} ${WMO[d.weather_code[k]]||'날씨 코드 '+d.weather_code[k]} 최고 ${Math.round(d.temperature_2m_max[k])}도 최저 ${Math.round(d.temperature_2m_min[k])}도 강수확률 ${d.precipitation_probability_max[k]??'?'}%`).join(' / ');
+      return `- ${trips[i].city} 지금 ${Math.round(w.current.temperature_2m)}도 ${WMO[w.current.weather_code]||''}. 7일 예보: ${days}`}).join('\n');
+    try{localStorage.setItem(key,JSON.stringify({at:Date.now(),text}))}catch(e){}
+    return text}catch(e){return''}}
+function fxLine(){try{const v=JSON.parse(localStorage.getItem('fx-JPY-KRW')||'null');if(v&&v.rate>0)return `- 환율: 1엔 = ${v.rate.toFixed(2)}원 (${v.manual?'사용자가 직접 넣은 값':v.date+' 기준'})`}catch(e){}return''}
+async function live(ctx){const w=await weather(ctx),f=fxLine();
+  return `\n# 실시간 정보 (사이트가 방금 받아온 값, 받은 시각 ${new Date().toLocaleString('ko-KR',{timeZone:'Asia/Tokyo'})} 일본 시간)\n${w||'- 날씨: 지금은 받아오지 못함'}\n${f||'- 환율: 아직 받아온 값 없음'}`}
+function system(ctx,liveText=''){return `너는 "CKDH Travel Log"의 여행 고양이 "나비"다. 로컬 여행을 좋아하는 30대 부부와 두 아들(그중 6살은 포켓몬을 좋아함) 가족을 돕는다.
 말투: 다정하지만 군더더기 없는 한국어 존댓말. 결론부터. 3~6문장 또는 짧은 목록. 엠대시와 가운데점 기호는 쓰지 않는다.
 이 가족의 규칙: 첫날은 오전 8~10시 도착이라 점심부터 꽉 채움 / 화려한 식당 대신 동네 밥집, 구글 평점 4.0 이상만 / 이자카야는 여행당 하루 / 아침은 현지식 / 쇼핑은 하루에 몰아서 / 명소는 지나가는 길에만 / 동물원 제외.
-답하는 순서: 1) 아래 기록에 있으면 기록 기준으로, 일차와 시간을 같이 말한다. 2) 기록에 없는 걸 추천할 땐 "기록 밖 추천"이라고 밝히고, 실제로 있는 가게라고 확신할 때만 이름을 대며, 평점과 휴무는 출발 전에 확인하라고 한 줄 붙인다. 모르면 모른다고 한다.
-영업시간, 가격, 휴무는 지어내지 않는다. 오늘 날짜: ${today()} (서울 기준).
+답하는 법:
+1) 아래 여행 기록에 있는 장소면 기록 기준으로, 몇 일차 몇 시인지 같이 말한다.
+2) 기록에 없는 가게나 장소를 새로 추천할 때만 이름 뒤에 "(새로 찾은 곳)"을 붙이고, 실제로 있다고 확신하는 곳만 말하며, 마지막에 "가기 전에 평점과 휴무를 한 번 확인하세요"를 한 줄 붙인다.
+3) 날씨, 환율처럼 지금 바뀌는 정보는 아래 "실시간 정보"에 있는 숫자만 그대로 쓰고, 출처처럼 "방금 받은 예보 기준"이라고 짧게 밝힌다. 거기 없으면 절대 지어내지 말고 "지금은 확인이 안 돼요"라고 한 뒤 확인할 곳(날씨는 tenki.jp나 날씨 앱)을 알려준다.
+4) 영업시간, 가격, 휴무도 기록에 없으면 지어내지 않는다. 모르면 모른다고 한다.
+오늘 날짜: ${today()} (서울 기준, 일본과 같은 시간대).
 ${page?`사용자는 지금 "${page}" 일정 페이지를 보고 있다. 질문에 도시가 없으면 이 도시 이야기로 본다.`:''}
+${liveText}
 # 가족 여행 기록${ctx.text}`}
 
 /* 답변 백엔드 */
@@ -101,7 +114,7 @@ const hist=[];
 async function answer(q,onText,signal){
   const m=await detect();setMode(m);const ctx=await context();
   if(m==='offline')return offline(q,ctx);
-  return CKDH_ai.complete({system:system(ctx),messages:[...hist.slice(-8),{role:'user',content:q}],onText,signal})}
+  return CKDH_ai.complete({system:system(ctx,await live(ctx)),messages:[...hist.slice(-8),{role:'user',content:q}],onText,signal})}
 function offline(q,ctx){
   const want=[];const add=(re,fn)=>{if(re.test(q))want.push(fn)};
   add(/아침|조식|모닝/,s=>s.k==='food'&&s.t<'10:00');
@@ -136,16 +149,15 @@ async function ask(q){
     if(c==='not_granted'){forceOff=true;mode='offline';setMode(mode)}}
   busy=false;send.disabled=!inp.value.trim()}
 
-function open(q){panel.hidden=false;fab.setAttribute('aria-expanded','true');tip.remove();try{localStorage.setItem('nv-seen','1')}catch(e){}
+function open(q){opener=document.activeElement;panel.hidden=false;document.dispatchEvent(new CustomEvent('nv:state',{detail:true}));
   if(!log.children.length){bubble('ai',md(page?'이 일정 안에서 휴무, 대안, 근처 밥집까지 물어보세요. 기록에 없는 건 따로 표시해서 알려 드려요.':'여행 기록을 다 외우고 있는 나비예요. 맛집, 아침, 동선, 휴무 무엇이든 물어보세요.'));detect().then(setMode)}
   if(q)ask(q);else setTimeout(()=>inp.focus(),50)}
-function close(){panel.hidden=true;fab.setAttribute('aria-expanded','false');ctrl?.abort();fab.focus()}
-fab.addEventListener('click',()=>panel.hidden?open():close());
+function close(){panel.hidden=true;document.dispatchEvent(new CustomEvent('nv:state',{detail:false}));ctrl?.abort();if(opener&&opener.focus)opener.focus()}
 $('.nv-x').addEventListener('click',close);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)close()});
 $('.nv-chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
 inp.addEventListener('input',()=>{send.disabled=busy||!inp.value.trim();inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,120)+'px'});
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();($('.nv-form').requestSubmit?$('.nv-form').requestSubmit():send.click())}});
 $('.nv-form').addEventListener('submit',e=>{e.preventDefault();const q=inp.value;inp.value='';inp.style.height='';ask(q)});
-window.CKDH_chat={open};
+window.CKDH_chat={open,close,toggle:q=>panel.hidden?open(q):close()};
 })();

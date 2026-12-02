@@ -3,96 +3,93 @@
 window.CKDH_tools=(()=>{
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const css=`
-.tk-dock{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:55;display:flex;gap:8px}
-.tk-dock button{min-height:52px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Geist,"Noto Sans KR",sans-serif;box-shadow:0 10px 28px -12px rgba(0,0,0,.35);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.tk-dock button.sos{background:#d93a1f;color:#fff;border-color:#d93a1f}
-.tk-dock button:focus-visible,.tk-d button:focus-visible,.tk-d a:focus-visible,.tk-form input:focus-visible,.tk-form textarea:focus-visible,.tk-rate input:focus-visible{outline:3px solid #ff5a1f;outline-offset:2px}
-body.tk-pad{padding-bottom:84px}
-dialog.tk-d{border:0;padding:0;margin:auto;width:min(480px,100vw);max-height:min(88vh,760px);border-radius:22px;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.5);font:15px/1.55 Geist,"Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:break-word}
-dialog.tk-d::backdrop{background:rgba(10,10,9,.5)}
+.tk-d button:focus-visible,.tk-d a:focus-visible,.tk-form input:focus-visible,.tk-form textarea:focus-visible,.tk-rate input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+dialog.tk-d{border:1px solid var(--line2);padding:0;margin:auto;width:min(460px,100vw);max-height:min(88vh,760px);border-radius:12px;background:var(--surface);color:var(--ink2);box-shadow:0 30px 80px -30px rgba(0,0,0,.45);font:14.5px/1.6 var(--font);word-break:keep-all;overflow-wrap:break-word}
+dialog.tk-d::backdrop{background:rgba(20,20,18,.32)}
 .tk-in{display:flex;flex-direction:column;max-height:min(88vh,760px)}
-.tk-h{display:flex;align-items:center;gap:10px;padding:16px 14px 12px 20px;border-bottom:1px solid var(--line)}
-.tk-h h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-.02em}
-.tk-x{margin-left:auto;width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:var(--ink);font-size:24px;cursor:pointer}
-.tk-b{overflow-y:auto;padding:18px 20px 22px;overscroll-behavior:contain}
-.tk-amt{display:flex;align-items:center;gap:8px;border:1.5px solid var(--ink);border-radius:16px;padding:6px 16px}
-.tk-amt span{font:600 26px Geist}
-.tk-amt input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:600 34px Geist,sans-serif;padding:6px 0;outline:none}
-.tk-amt:focus-within{border-color:#ff5a1f;box-shadow:0 0 0 3px color-mix(in srgb,#ff5a1f 25%,transparent)}
-.tk-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
-.tk-chips button{min-height:40px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px Geist,"Noto Sans KR",sans-serif;cursor:pointer}
-.tk-seg{display:flex;gap:6px;margin:14px 0 0;flex-wrap:wrap}
-.tk-seg button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Geist,"Noto Sans KR",sans-serif;cursor:pointer;padding:0 10px}
-.tk-seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tk-out{margin:16px 0 0;border-radius:16px;background:var(--soft,#f6f6f3);padding:6px 16px}
-.tk-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.tk-row:last-child{border-bottom:0}
-.tk-row small{color:var(--mute);font-size:13.5px}.tk-row b{font:600 18px Geist,"Noto Sans KR";font-variant-numeric:tabular-nums;text-align:right}
-.tk-row.big b{font-size:26px}
-.tk-refund{margin:12px 0 0;padding:12px 14px;border-radius:14px;font-size:14px;border:1px solid var(--line)}
-.tk-refund.ok{border-color:#14a38b}.tk-refund b{font-weight:600}
-.tk-rate{margin:12px 0 0;font-size:13px;color:var(--mute)}
-.tk-rate details{margin-top:6px}.tk-rate summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center}
-.tk-rate input{width:120px;min-height:40px;margin-left:8px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px Geist}
-.tk-sec{margin:0 0 20px}.tk-sec h3{margin:0 0 8px;font-size:14px;color:var(--mute);font-weight:500}
-.tk-show{border:2px solid var(--ink);border-radius:18px;padding:16px}
-.tk-show .say{font-size:15px;color:var(--mute)}.tk-show .nm{font-size:22px;font-weight:700;margin:6px 0 2px}.tk-show .ad{font-size:20px;font-weight:600;line-height:1.4}
-.tk-show .empty{color:var(--mute)}
-.tk-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.tk-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Geist,"Noto Sans KR",sans-serif;text-decoration:none;cursor:pointer}
-.tk-btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tk-form{display:grid;gap:10px;margin-top:12px}
+.tk-h{display:flex;align-items:center;gap:10px;padding:10px 8px 10px 18px;border-bottom:1px solid var(--line)}
+.tk-h h2{margin:0;font-size:15px;font-weight:500;color:var(--ink);letter-spacing:-.01em}
+.tk-h .mono{margin-left:4px}
+.tk-x{margin-left:auto;width:40px;height:40px;border-radius:8px;border:0;background:transparent;color:var(--ink2);font-size:20px;cursor:pointer}
+.tk-x:hover{background:var(--sunk)}
+.tk-b{overflow-y:auto;padding:18px;overscroll-behavior:contain}
+.tk-amt{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:10px;padding:4px 16px;background:var(--bg)}
+.tk-amt:focus-within{border-color:var(--ink)}
+.tk-amt span{font:400 24px var(--font);color:var(--ink3)}
+.tk-amt input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:500 32px var(--font);letter-spacing:-.02em;padding:6px 0;outline:none;font-variant-numeric:tabular-nums}
+.tk-chips{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 0}
+.tk-chips button{min-height:34px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:400 13px var(--font);font-variant-numeric:tabular-nums;cursor:pointer}
+.tk-seg{display:flex;gap:2px;margin:12px 0 0;padding:3px;background:var(--sunk);border-radius:8px}
+.tk-seg button{flex:1;min-height:36px;border-radius:6px;border:0;background:transparent;color:var(--ink2);font:500 13px var(--font);cursor:pointer;padding:0 8px}
+.tk-seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tk-out{margin:16px 0 0;border-top:1px solid var(--line)}
+.tk-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.tk-row small{color:var(--ink2);font-size:13.5px}.tk-row b{font:500 17px var(--font);color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+.tk-row.big b{font-size:26px;letter-spacing:-.02em}
+.tk-refund{margin:14px 0 0;padding:12px 14px;border-radius:8px;font-size:13.5px;background:var(--sunk);color:var(--ink2)}
+.tk-refund.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ink)}.tk-refund b{font-weight:600}
+.tk-rate{margin:12px 0 0;font-size:12.5px;color:var(--ink3)}
+.tk-rate details{margin-top:6px}.tk-rate summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center;color:var(--ink2)}
+.tk-rate input{width:110px;min-height:38px;margin-left:8px;padding:0 10px;border-radius:7px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:500 16px var(--font)}
+.tk-sec{margin:0 0 22px}.tk-sec h3{margin:0 0 8px;font:11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);font-weight:400}
+.tk-show{border:1px solid var(--line2);border-radius:10px;padding:16px;background:var(--bg)}
+.tk-show .say{font-size:14px;color:var(--ink2)}.tk-show .nm{font-size:20px;font-weight:600;color:var(--ink);margin:6px 0 2px}.tk-show .ad{font-size:17px;font-weight:500;color:var(--ink);line-height:1.45}
+.tk-show .empty{margin:0;color:var(--ink2);font-size:14px}
+.tk-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tk-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:7px;border:0;background:var(--sunk);color:var(--ink);font:500 14px var(--font);text-decoration:none;cursor:pointer}
+.tk-btn.pri{background:var(--btn);color:var(--btnInk)}
+.tk-form{display:grid;gap:10px;margin-top:14px}
 .tk-form[hidden]{display:none}
-.tk-form label{display:grid;gap:4px;font-size:13.5px;color:var(--mute)}
-.tk-form input,.tk-form textarea{min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px "Noto Sans JP","Noto Sans KR",sans-serif}
-.tk-tel{display:grid;gap:8px}
-.tk-tel a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 16px;border-radius:14px;border:1px solid var(--line);text-decoration:none}
-.tk-tel a b{display:block;font-size:16px}.tk-tel a small{color:var(--mute);font-size:13px}
-.tk-tel a span.n{font:700 18px Geist;white-space:nowrap}
-.tk-tel a.hot{border-color:#d93a1f}.tk-tel a.hot span.n{color:#d93a1f}
-.tk-ph{display:grid;gap:8px}
-.tk-ph button{text-align:left;min-height:56px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:500 15px "Noto Sans KR",sans-serif}
-.tk-ph button span{display:block;font:600 17px "Noto Sans JP",sans-serif}
+.tk-form label{display:grid;gap:4px;font-size:12.5px;color:var(--ink3)}
+.tk-form input,.tk-form textarea{min-height:44px;padding:10px 12px;border-radius:7px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font:400 16px "Noto Sans JP",var(--font)}
+.tk-tel{border-top:1px solid var(--line)}
+.tk-tel a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:8px 2px;border-bottom:1px solid var(--line);text-decoration:none}
+.tk-tel a b{display:block;font-size:15px;font-weight:500;color:var(--ink)}.tk-tel a small{color:var(--ink3);font-size:12.5px}
+.tk-tel a span.n{font:500 16px var(--mono);color:var(--ink);white-space:nowrap}
+.tk-tel a.hot span.n{color:var(--warn)}
+.tk-ph{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tk-ph button{text-align:left;min-height:64px;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer;font:400 12.5px var(--font)}
+.tk-ph button span{display:block;margin-top:2px;font:500 14.5px "Noto Sans JP",var(--font);color:var(--ink)}
 .tk-full{position:fixed;inset:0;z-index:100;background:#fff;color:#111;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:32px max(24px,env(safe-area-inset-left));text-align:center}
-.tk-full .j{font:700 clamp(30px,8vw,64px)/1.3 "Noto Sans JP",sans-serif;word-break:normal;overflow-wrap:anywhere}
+.tk-full .j{font:600 clamp(30px,8vw,64px)/1.3 "Noto Sans JP",var(--font);word-break:normal;overflow-wrap:anywhere}
 .tk-full .k{font-size:16px;color:#555}
-.tk-full button{align-self:center;min-height:52px;padding:0 28px;border-radius:999px;border:0;background:#111;color:#fff;font:600 16px "Noto Sans KR",sans-serif;cursor:pointer}
-
-.tk-tabs{display:flex;gap:6px;padding:12px 20px 0}
-.tk-tabs button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Geist,"Noto Sans KR",sans-serif;cursor:pointer}
-.tk-tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tk-full button{align-self:center;min-height:48px;padding:0 28px;border-radius:8px;border:0;background:#111;color:#fff;font:500 16px var(--font);cursor:pointer}
+.tk-tabs{display:flex;gap:2px;margin:12px 18px 0;padding:3px;background:var(--sunk);border-radius:8px}
+.tk-tabs button{flex:1;min-height:36px;border-radius:6px;border:0;background:transparent;color:var(--ink2);font:500 13.5px var(--font);cursor:pointer}
+.tk-tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .tr-pane[hidden]{display:none}
 .tr-mics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tr-mic{min-height:84px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px "Noto Sans KR",sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px}
-.tr-mic small{font-weight:500;color:var(--mute);font-size:12.5px}
-.tr-mic.me{border-color:#ff5a1f}.tr-mic.on{background:#ff5a1f;color:#fff;border-color:#ff5a1f}.tr-mic.on small{color:#fff}
-.tr-mic:disabled{opacity:.45;cursor:default}
-.tr-live{min-height:22px;margin:10px 2px 0;font-size:14px;color:var(--mute)}
-.tr-note{font-size:13px;color:var(--mute);margin:8px 2px 0}
-.tr-text textarea{width:100%;min-height:96px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px "Noto Sans KR","Noto Sans JP",sans-serif;resize:vertical;margin-top:10px}
-.tr-photo{display:grid;gap:8px}
-.tr-photo label{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);cursor:pointer;font-weight:600}
-.tr-photo label small{display:block;font-weight:500;color:var(--mute);font-size:13px}
-.tr-photo label:focus-within{outline:3px solid #ff5a1f;outline-offset:2px}
+.tr-mic{min-height:96px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font:500 15px var(--font);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px}
+.tr-mic small{font-weight:400;color:var(--ink3);font-size:12px}
+.tr-mic.me{background:var(--btn);color:var(--btnInk);border-color:var(--btn)}.tr-mic.me small{color:inherit;opacity:.6}
+.tr-mic.on{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:0;animation:trPulse 1.2s ease-in-out infinite}
+@keyframes trPulse{50%{outline-color:transparent}}
+@media(prefers-reduced-motion:reduce){.tr-mic.on{animation:none}}
+.tr-mic:disabled{opacity:.4;cursor:default}
+.tr-live{min-height:22px;margin:10px 2px 0;font-size:14px;color:var(--ink)}
+.tr-note{font-size:12.5px;color:var(--ink3);margin:4px 2px 0}
+.tr-text textarea{width:100%;min-height:96px;padding:12px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:400 16px var(--font);resize:vertical;margin-top:10px}
+.tr-photo{display:grid;border-top:1px solid var(--line)}
+.tr-photo label{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-weight:500;color:var(--ink)}
+.tr-photo label small{font-weight:400;color:var(--ink3);font-size:12.5px;text-align:right}
+.tr-photo label:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .tr-photo input{position:absolute;width:1px;height:1px;opacity:0}
-.tr-log{display:flex;flex-direction:column;gap:10px;margin-top:16px}
-.tr-c{border-radius:16px;padding:12px 14px;background:var(--soft,#f6f6f3)}
-.tr-c.mine{border-left:4px solid #ff5a1f}.tr-c.theirs{border-left:4px solid #2f6bff}
-.tr-c .src{font-size:13px;color:var(--mute)}
-.tr-c .dst{font-size:20px;font-weight:600;line-height:1.4;margin-top:4px}
-.tr-c .rd{font-size:14px;color:var(--mute);margin-top:2px}
-.tr-c .nt{font-size:13px;margin-top:6px}
-.tr-c .tr-a{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.tr-c .tr-a button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 13.5px "Noto Sans KR",sans-serif;cursor:pointer}
-.tr-c img{max-width:100%;max-height:160px;border-radius:10px;display:block;margin-bottom:8px}
-.tr-c .md p{margin:0 0 6px}.tr-c .md ul{margin:4px 0 8px;padding-left:18px}.tr-c .md li{margin-bottom:3px}
-.tr-c.wait .dst{color:var(--mute);font-size:15px;font-weight:500}
-.tr-c.err .dst{color:var(--warn,#c4321b);font-size:15px}
-@media(max-width:420px){.tk-dock{gap:6px}.tk-dock button{padding:0 13px;font-size:14px}}
-@media(max-width:600px){dialog.tk-d{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:92vh}.tk-in{max-height:92vh}}
-@media print{.tk-dock{display:none!important}}`;
+.tr-log{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.tr-c{border-radius:10px;padding:12px 14px;background:var(--bg);border:1px solid var(--line)}
+.tr-c.mine{border-left:3px solid var(--d1)}.tr-c.theirs{border-left:3px solid var(--d2)}
+.tr-c .src{font-size:12.5px;color:var(--ink3)}
+.tr-c .dst{font-size:19px;font-weight:500;color:var(--ink);line-height:1.45;margin-top:4px}
+.tr-c .rd{font-size:13.5px;color:var(--ink2);margin-top:2px}
+.tr-c .nt{font-size:12.5px;color:var(--ink2);margin-top:6px}
+.tr-c .tr-a{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.tr-c .tr-a button{min-height:34px;padding:0 10px;border-radius:7px;border:0;background:var(--sunk);color:var(--ink);font:500 12.5px var(--font);cursor:pointer}
+.tr-c img{max-width:100%;max-height:160px;border-radius:7px;display:block;margin-bottom:8px}
+.tr-c .md{color:var(--ink)}.tr-c .md p{margin:0 0 6px}.tr-c .md ul{margin:4px 0 8px;padding-left:18px}.tr-c .md li{margin-bottom:3px}
+.tr-c.wait .dst{color:var(--ink3);font-size:14px;font-weight:400}
+.tr-c.err .dst{color:var(--warn);font-size:14px;font-weight:400}
+@media(max-width:640px){dialog.tk-d{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:14px 14px 0 0;border-width:1px 0 0;max-height:92vh}.tk-in{max-height:92vh}}`;
 
-let C,T,rate=null;
+let C,T,rate=null,inited=false;
 const fmt=n=>Math.round(+(+n).toFixed(4)).toLocaleString('ko-KR');
 const FXK=()=>'fx-'+C.currency+'-KRW';
 
@@ -159,7 +156,7 @@ function sosBody(){const h=getHotel();
     <label>주소 (현지어)<textarea name="addr" rows="2" lang="ja">${E(h.addr||'')}</textarea></label>
     <label>숙소 전화번호<input name="tel" value="${E(h.tel||'')}" inputmode="tel" autocomplete="off"></label>
     <div class="tk-btns"><button class="tk-btn pri" type="submit">저장</button><button class="tk-btn" type="button" id="tkCancel">취소</button></div>
-    <p style="margin:0;font-size:13px;color:var(--mute)">이 휴대폰에만 저장되고 어디에도 보내지 않아요.</p>
+    <p style="margin:0;font-size:13px;color:var(--ink3)">이 휴대폰에만 저장되고 어디에도 보내지 않아요.</p>
    </form></section>
   <section class="tk-sec"><h3>긴급 전화</h3><div class="tk-tel">${C.emergency.map((x,i)=>`<a class="${i<2?'hot':''}" href="tel:${E(x.tel.replace(/[^\d+]/g,''))}"><div><b>${E(x.n)}</b><small>${E(x.d)}</small></div><span class="n">${E(x.tel)}</span></a>`).join('')}</div></section>
   <section class="tk-sec" style="margin:0"><h3>눌러서 크게 보여주기</h3><div class="tk-ph">${C.phrases.map((p,i)=>`<button type="button" data-p="${i}">${E(p.ko)}<span lang="${E(C.lang)}">${E(p.jp)}</span></button>`).join('')}</div></section>`}
@@ -287,15 +284,12 @@ function open(id){const d=document.getElementById(id);if(!d||d.open)return;
 function closeD(d){if(typeof d.close==='function')d.close();else d.removeAttribute('open')}
 
 function init({DATA,country}){
-  if(!country||!country.currency||document.querySelector('.tk-dock'))return;
+  if(!country||!country.currency||inited)return;inited=true;
   C=country;T=DATA;loadRate();
   document.head.insertAdjacentHTML('beforeend',`<style>${css}</style>`);
   const w=document.createElement('div');
-  w.innerHTML=`<div class="tk-dock"><button type="button" id="tkOpenCalc" aria-haspopup="dialog">₩ 환율</button><button type="button" id="tkOpenTr" aria-haspopup="dialog">번역</button><button type="button" class="sos" id="tkOpenSos" aria-haspopup="dialog">비상</button></div>${calcDialog()}${trDialog()}${sosDialog()}`;
-  document.body.append(...w.children);document.body.classList.add('tk-pad');
-  document.getElementById('tkOpenCalc').addEventListener('click',()=>open('tkCalc'));
-  document.getElementById('tkOpenSos').addEventListener('click',()=>open('tkSos'));
-  document.getElementById('tkOpenTr').addEventListener('click',()=>open('tkTr'));
+  w.innerHTML=`${calcDialog()}${trDialog()}${sosDialog()}`;
+  document.body.append(...w.children);
   wireTr();
   document.querySelectorAll('dialog.tk-d').forEach(d=>{
     d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))closeD(d)})});
@@ -307,6 +301,7 @@ function init({DATA,country}){
   d.querySelector('#tkManualSet').addEventListener('click',()=>{const v=+d.querySelector('#tkManual').value.replace(/[^\d.]/g,'');if(v>0){rate={rate:v,date:'',manual:true,at:Date.now()};try{localStorage.setItem(FXK(),JSON.stringify(rate))}catch(e){}calc()}});
   d.querySelector('#tkAuto').addEventListener('click',()=>{rate=null;try{localStorage.removeItem(FXK())}catch(e){}calc();fetchRate(true)});
   if(navigator.onLine)fetchRate(false);
+  if(window.__ckdhPending){const p=window.__ckdhPending;window.__ckdhPending=null;open(p)}
 }
-return {init,open,translate};
+return {init,open,translate,ready:()=>inited};
 })();
