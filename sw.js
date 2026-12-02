@@ -2,7 +2,7 @@
    페이지와 일정 데이터: 인터넷 먼저, 안 되면 저장본
    스타일, 스크립트, 그림, 글꼴: 저장본 먼저, 뒤에서 새로 받아 둠
    환율, AI 같은 외부 API: 저장하지 않음 */
-const VERSION='ckdh-v5';
+const VERSION='ckdh-v6';
 const SHELL=['./','index.html','trip.html','manifest.webmanifest','favicon.svg','og.png',
  'assets/site.css','assets/common.js','assets/ai.js','assets/chat.js','assets/tools.js',
  'assets/icons/icon-192.png','assets/icons/icon-512.png','trips/index.json'];
