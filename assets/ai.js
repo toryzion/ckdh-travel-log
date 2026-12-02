@@ -37,9 +37,11 @@ async function complete({system,messages,image,json=false,onText,signal,tier='qu
     const r=await sample(msgs,opts);return r.text}
   const body={system,messages,json};
   if(image)body.image={mime:image.type||'image/jpeg',data:await toB64(image)};
-  const r=await fetch(endpoint(),{method:'POST',headers:{'content-type':'application/json'},signal,body:JSON.stringify(body)});
+  let r;
+  try{r=await fetch(endpoint(),{method:'POST',headers:{'content-type':'application/json'},signal,body:JSON.stringify(body)})}
+  catch(e){if(e&&e.name==='AbortError')throw e;throw{code:navigator.onLine===false?'net':'blocked'}}
   if(r.status===429)throw{code:'rate_limited'};
-  if(!r.ok)throw{code:'server',status:r.status};
+  if(!r.ok){let j={};try{j=await r.json()}catch(e){}throw{code:'server',status:j.status||r.status,detail:j.detail||j.error||''}}
   const j=await r.json();if(onText)onText(j.text||'');return j.text||''}
 /* 응답 안의 첫 JSON 객체를 꺼냄. 실패하면 null */
 function pickJSON(t){const s=String(t||'').replace(/```(?:json)?/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');
@@ -60,7 +62,9 @@ function errText(e){const c=e&&e.code;
    :c==='no_image'?'지금 연결된 AI는 사진을 읽지 못해요.'
    :c==='not_granted'?'AI 사용이 허용되지 않았어요.'
    :(e&&e.name==='AbortError')?'취소했어요.'
-   :navigator.onLine===false?'인터넷이 끊겨 있어요. 연결되면 다시 해 주세요.'
+   :c==='blocked'?'AI 서버가 이 사이트의 요청을 받지 않았어요. Cloudflare Worker의 ALLOWED_ORIGIN 값이 https://toryzion.github.io 인지 확인해 주세요.'
+   :c==='server'?`AI 서버 오류예요 (코드 ${e.status}${e.detail?', '+e.detail:''}).`
+   :navigator.onLine===false||c==='net'?'인터넷이 끊겨 있어요. 연결되면 다시 해 주세요.'
    :'연결이 잠깐 끊겼어요. 다시 한 번 해 주세요.'}
 return {mode,canImage,complete,shrink,pickJSON,md,esc:E,errText};
 })();
