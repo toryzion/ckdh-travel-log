@@ -44,8 +44,17 @@ async function complete({system,messages,image,json=false,onText,signal,tier='qu
   if(!r.ok){let j={};try{j=await r.json()}catch(e){}throw{code:'server',status:j.status||r.status,detail:j.detail||j.error||''}}
   const j=await r.json();if(onText)onText(j.text||'');return j.text||''}
 /* 응답 안의 첫 JSON 객체를 꺼냄. 실패하면 null */
-function pickJSON(t){const s=String(t||'').replace(/```(?:json)?/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');
-  if(a<0||b<=a)return null;try{return JSON.parse(s.slice(a,b+1))}catch(e){return null}}
+/* 응답 안의 JSON을 최대한 살려서 꺼냄.
+   1) 그대로 파싱 2) 깨진 \u 이스케이프(4자리 아닌 것 등)를 고쳐서 파싱 3) 필드별로 직접 뽑기 */
+function pickJSON(t){
+  const s=String(t||'').replace(/```(?:json)?/g,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');
+  if(a<0||b<=a)return null;const body=s.slice(a,b+1);
+  try{return JSON.parse(body)}catch(e){}
+  const fixed=body.replace(/\\u([0-9a-fA-F]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\(?!["\\\/bfnrt])/g,'');
+  try{return JSON.parse(fixed)}catch(e){}
+  const out={};let hit=false;
+  fixed.replace(/"(\w+)"\s*:\s*"((?:[^"\\]|\\.)*)"/g,(m,k,v)=>{out[k]=v.replace(/\\(["\\\/])/g,'$1').replace(/\\n/g,'\n');hit=true;return m});
+  return hit?out:null}
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 마크다운 일부만: 굵게, 목록, https 링크. 나머지는 모두 글자로 */
 function md(t){

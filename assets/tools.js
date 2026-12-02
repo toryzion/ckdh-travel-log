@@ -233,17 +233,29 @@ function fillCard(el,{src,dst,rd,nt,lang}){
    <div class="tr-a">${canTTS?'<button type="button" data-act="say">듣기</button>':''}<button type="button" data-act="big">크게 보여주기</button></div>`;
   el.querySelector('[data-act="big"]').addEventListener('click',()=>full(E(dst),rd?E(rd):''));
   const s=el.querySelector('[data-act="say"]');if(s)s.addEventListener('click',()=>speak(dst,lang===C.lang?(C.speech||C.lang):'ko-KR'))}
+/* 번역 결과가 정말 목표 언어인지 확인 (일본어, 한국어만 검사. 다른 언어는 원문과 같은지만) */
+const RX={ja:/[぀-ヿ一-鿿]/,ko:/[가-힣]/};
+function looksRight(dst,src,lang){
+  const s=String(dst||'').trim();if(!s||s===src.trim())return false;
+  if(lang==='ja')return RX.ja.test(s)&&(s.match(/[가-힣]/g)||[]).length<=s.length*0.2;
+  if(lang==='ko')return RX.ko.test(s);
+  return true}
 async function translate(text,toForeign,who){
   text=String(text||'').trim();if(!text)return;
   const el=card((who||(toForeign?'mine':'theirs'))+' wait',`<div class="src">${E(text)}</div><div class="dst">번역하는 중…</div>`);
-  try{const raw=await CKDH_ai.complete({system:trSystem(toForeign),messages:[{role:'user',content:text}],json:true});
-    const j=CKDH_ai.pickJSON(raw)||{t:String(raw||'').trim()};
-    const dst=String(j.t||'').trim();if(!dst)throw{code:'empty'};
-    const lang=toForeign?C.lang:'ko';
+  const l=L(),lang=toForeign?C.lang:'ko',target=toForeign?l.fo.name:'한국어';
+  const ask=strict=>CKDH_ai.complete({system:trSystem(toForeign),json:true,tier:strict?'default':'quick',
+    messages:[{role:'user',content:`번역할 문장: ${text}\n\n이 문장을 ${target}로 번역한 JSON 하나만 출력해. "t"에는 반드시 ${target} 문장만 넣어.${strict?' 원문을 그대로 돌려주거나 다른 언어로 쓰면 안 된다.':''}`}]});
+  try{
+    let j=null;
+    for(let i=0;i<2;i++){const raw=await ask(i>0);j=CKDH_ai.pickJSON(raw)||{t:String(raw||'').trim()};if(looksRight(j.t,text,lang))break;j=null}
+    if(!j)throw{code:'bad_translation'};
+    const dst=String(j.t).trim();
     fillCard(el,{src:text,dst,rd:toForeign?String(j.r||''):'',nt:String(j.n||''),lang});
     if(toForeign&&who==='mine')speak(dst,C.speech||C.lang);
     return dst}
-  catch(e){el.classList.remove('wait');el.classList.add('err');el.querySelector('.dst').textContent=CKDH_ai.errText(e)}}
+  catch(e){el.classList.remove('wait');el.classList.add('err');
+    el.querySelector('.dst').textContent=e&&e.code==='bad_translation'?'번역이 제대로 안 됐어요. AI가 붐비는 것 같아요. 한 번 더 눌러 주세요.':CKDH_ai.errText(e)}}
 async function photo(file,kind){
   if(!file)return;const P=PHOTO[kind]||PHOTO.plain;
   const url=URL.createObjectURL(file);
